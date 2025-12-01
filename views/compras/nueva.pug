@@ -1,0 +1,226 @@
+extends ../layout/index
+
+block cuerpocontenido
+  title #{pagina} - Sistema Lonja
+  link(rel="stylesheet", href="/css/compras.css")
+
+  .container.py-4
+    .row.justify-content-center
+      .col-lg-8
+        .card.shadow
+          .card-header.bg-success.text-white
+            h3.card-title.mb-0
+              i.fas.fa-cart-plus.me-2
+              | #{pagina}
+          
+          .card-body.p-4
+            if error
+              .alert.alert-danger.alert-dismissible.fade.show(role="alert")
+                i.fas.fa-exclamation-circle.me-2
+                | #{error}
+                button.btn-close(type="button", data-bs-dismiss="alert")
+
+            form(action="/compras/crear", method="POST")
+              input(type="hidden", name="usuario_id", value=usuario.id_usuario)
+              
+              .row
+                if usuario.roles && usuario.roles.includes('administrador') && compradores && compradores.length > 0
+                  .col-md-6.mb-3
+                    label.form-label.fw-semibold(for="comprador_id")
+                      i.fas.fa-user.me-2
+                      | Seleccionar Comprador *
+                    select.form-select#comprador_id(name="comprador_id", required)
+                      option(value="") -- Seleccione un comprador --
+                      each comprador in compradores
+                        option(value=comprador.codigo_cpr)= `${comprador.nombre} ${comprador.apellido_paterno}`
+                else
+                  input(type="hidden", name="comprador_id", value=usuario.comprador_id || "")
+                
+                .col-md-6.mb-3
+                  label.form-label.fw-semibold(for="lote_select")
+                    i.fas.fa-fish.me-2
+                    | Seleccionar Lote/Producto *
+                  select.form-select#lote_select(name="lote_select", required, onchange="actualizarInfoLote()")
+                    option(value="") -- Seleccione un lote --
+                    each lote in lotes
+                      - const especie = lote.Especie;
+                      - const tipo = especie ? especie.Tipo : null;
+                      option(
+                        value=lote.id_ite,
+                        data-kilos=lote.kilos,
+                        data-cajas=lote.numero_cajas,
+                        data-precio=lote.precio_kilo_saida,
+                        data-especie=especie ? especie.nombre : 'N/A',
+                        data-tipo=tipo ? tipo.nombre : 'N/A',
+                        selected=(loteSeleccionado && loteSeleccionado.id_ite === lote.id_ite)
+                      )
+                        | #{especie ? especie.nombre : 'Producto'} - 
+                        | #{lote.kilos} kg - 
+                        | $#{lote.precio_kilo_saida ? lote.precio_kilo_saida.toLocaleString() : '0'}/kg
+
+              #infoLote.mb-4(class=loteSeleccionado ? '' : 'd-none')
+                .card.bg-light
+                  .card-body
+                    h6.card-title Información del Producto Seleccionado
+                    .row
+                      .col-md-4
+                        p.mb-1
+                          strong Especie:
+                          br
+                          span#especieSeleccionada.text-muted -
+                        p.mb-1
+                          strong Tipo:
+                          br
+                          span#tipoSeleccionado.text-muted -
+                      .col-md-4
+                        p.mb-1
+                          strong Cantidad Disponible:
+                          br
+                          span#kilosDisponibles.text-muted -
+                        p.mb-1
+                          strong Cajas:
+                          br
+                          span#cajasDisponibles.text-muted -
+                      .col-md-4
+                        p.mb-1
+                          strong Precio Referencia:
+                          br
+                          span#precioReferencia.text-muted -
+
+              .row
+                .col-md-6.mb-3
+                  label.form-label.fw-semibold(for="kilos_compra")
+                    i.fas.fa-weight.me-2
+                    | Kilos a Comprar *
+                  input.form-control#kilos_compra(
+                    type="number",
+                    name="kilos_compra",
+                    step="0.01",
+                    min="0.1",
+                    required,
+                    placeholder="0.00",
+                    oninput="calcularTotal()"
+                  )
+                  small.form-text.text-muted Máximo disponible: 
+                    span#maxKilos 0 kg
+                
+                .col-md-6.mb-3
+                  label.form-label.fw-semibold(for="precio_kilo_final")
+                    i.fas.fa-tag.me-2
+                    | Precio por Kilo Final *
+                  .input-group
+                    span.input-group-text $
+                    input.form-control#precio_kilo_final(
+                      type="number",
+                      name="precio_kilo_final",
+                      step="0.01",
+                      min="0",
+                      required,
+                      placeholder="0.00",
+                      oninput="calcularTotal()"
+                    )
+
+              .row
+                .col-md-12.mb-3
+                  label.form-label.fw-semibold
+                    i.fas.fa-calculator.me-2
+                    | Total de la Compra
+                  .input-group
+                    span.input-group-text $
+                    input.form-control#precio_total(
+                      type="text",
+                      readonly,
+                      value="0.00",
+                      style="background-color: #e9ecef; font-weight: bold; font-size: 1.1em;"
+                    )
+                    input(type="hidden", name="precio_total", id="precio_total_hidden")
+
+              .d-grid.gap-2.d-md-flex.justify-content-md-end.mt-4
+                a.btn.btn-outline-secondary.me-md-2(href="/compras")
+                  i.fas.fa-arrow-left.me-2
+                  | Volver al Mercado
+                button.btn.btn-success.btn-lg(type="submit")
+                  i.fas.fa-check-circle.me-2
+                  | Confirmar Compra
+
+  script.
+    function actualizarInfoLote() {
+      const selectLote = document.getElementById('lote_select');
+      const infoLote = document.getElementById('infoLote');
+      const selectedOption = selectLote.options[selectLote.selectedIndex];
+      const maxKilosSpan = document.getElementById('maxKilos');
+      
+      if (selectedOption.value) {
+        infoLote.classList.remove('d-none');
+        
+        const kilos = parseFloat(selectedOption.getAttribute('data-kilos'));
+        const cajas = selectedOption.getAttribute('data-cajas');
+        const precioRef = parseFloat(selectedOption.getAttribute('data-precio'));
+        
+        document.getElementById('especieSeleccionada').textContent = selectedOption.getAttribute('data-especie');
+        document.getElementById('tipoSeleccionado').textContent = selectedOption.getAttribute('data-tipo');
+        document.getElementById('kilosDisponibles').textContent = kilos.toFixed(2) + ' kg';
+        document.getElementById('cajasDisponibles').textContent = cajas + ' cajas';
+        document.getElementById('precioReferencia').textContent = '$' + precioRef.toLocaleString();
+        maxKilosSpan.textContent = kilos.toFixed(2) + ' kg';
+        
+        const kilosInput = document.getElementById('kilos_compra');
+        kilosInput.max = kilos;
+        kilosInput.placeholder = `Máximo: ${kilos.toFixed(2)} kg`;
+        
+        const precioFinalInput = document.getElementById('precio_kilo_final');
+        if (!precioFinalInput.value || precioFinalInput.value === '0') {
+          precioFinalInput.value = precioRef;
+          calcularTotal();
+        }
+      } else {
+        infoLote.classList.add('d-none');
+      }
+    }
+
+    function calcularTotal() {
+      const kilos = parseFloat(document.getElementById('kilos_compra').value) || 0;
+      const precioKilo = parseFloat(document.getElementById('precio_kilo_final').value) || 0;
+      
+      const total = precioKilo * kilos;
+      const formattedTotal = total.toLocaleString('es-MX', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      
+      document.getElementById('precio_total').value = formattedTotal;
+      document.getElementById('precio_total_hidden').value = total.toFixed(2);
+    }
+
+    document.querySelector('form').addEventListener('submit', function(e) {
+      const selectLote = document.getElementById('lote_select');
+      const kilosInput = document.getElementById('kilos_compra');
+      const selectedOption = selectLote.options[selectLote.selectedIndex];
+      
+      calcularTotal();
+      
+      if (selectedOption.value) {
+        const maxKilos = parseFloat(selectedOption.getAttribute('data-kilos'));
+        const kilosCompra = parseFloat(kilosInput.value);
+        
+        if (kilosCompra > maxKilos) {
+          e.preventDefault();
+          alert(`Error: No puedes comprar más de ${maxKilos.toFixed(2)} kg. Stock disponible insuficiente.`);
+          return false;
+        }
+        
+        if (kilosCompra <= 0) {
+          e.preventDefault();
+          alert('Error: La cantidad de kilos debe ser mayor a 0.');
+          return false;
+        }
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+      actualizarInfoLote();
+      
+      if (document.getElementById('kilos_compra').value) {
+        calcularTotal();
+      }
+    });

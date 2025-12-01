@@ -1,0 +1,328 @@
+extends ../layout/index
+
+block cuerpocontenido
+  title Registros de Ventas - Sistema Lonja
+  link(rel="stylesheet", href="/css/registros.css")
+
+  .container-fluid.py-4
+    .d-flex.justify-content-between.align-items-center.mb-4
+      h1.text-primary
+        i.fas.fa-chart-line.me-3
+        | #{pagina}
+      
+      .btn-group
+        a.btn.btn-outline-primary(href="/registros/exportar" title="Exportar a Excel")
+          i.fas.fa-file-excel.me-2
+          | Exportar
+        a.btn.btn-success(href="/compras/nueva")
+          i.fas.fa-plus.me-2
+          | Nueva Venta
+
+    //- Resumen de ventas
+    .row.mb-4
+      .col-md-3
+        .card.bg-primary.text-white
+          .card-body
+            .d-flex.justify-content-between
+              div
+                h6.card-title Ventas Hoy
+                h3 $#{resumen.ventasHoy.toLocaleString()}
+              i.fas.fa-shopping-cart.fa-2x
+      .col-md-3
+        .card.bg-success.text-white
+          .card-body
+            .d-flex.justify-content-between
+              div
+                h6.card-title Ventas del Mes
+                h3 $#{resumen.ventasMes.toLocaleString()}
+              i.fas.fa-calendar.fa-2x
+      .col-md-3
+        .card.bg-info.text-white
+          .card-body
+            .d-flex.justify-content-between
+              div
+                h6.card-title Total Ventas
+                h3 $#{resumen.totalVentas.toLocaleString()}
+              i.fas.fa-chart-bar.fa-2x
+      .col-md-3
+        .card.bg-warning.text-white
+          .card-body
+            .d-flex.justify-content-between
+              div
+                h6.card-title Ventas Registradas
+                h3 #{resumen.totalCompras}
+              i.fas.fa-receipt.fa-2x
+
+    //- Filtros avanzados
+    .card.mb-4
+      .card-header.bg-light
+        h5.mb-0
+          i.fas.fa-filter.me-2
+          | Filtros Avanzados
+      .card-body
+        form#filtroVentasForm(method="GET", action="/registros")
+          .row.g-3
+            .col-md-3
+              label.form-label.fw-semibold Rango de Fechas
+              .input-group
+                input.form-control#fecha_desde(
+                  type="date",
+                  name="fecha_desde",
+                  value=(filtros && filtros.fecha_desde ? filtros.fecha_desde : '')
+                )
+                span.input-group-text a
+                input.form-control#fecha_hasta(
+                  type="date",
+                  name="fecha_hasta",
+                  value=(filtros && filtros.fecha_hasta ? filtros.fecha_hasta : '')
+                )
+            
+            .col-md-2
+              label.form-label.fw-semibold Comprador
+              select.form-select(name="comprador_id")
+                option(value="") Todos
+                each comprador in compradores
+                  option(
+                    value=comprador.codigo_cpr,
+                    selected=(filtros && filtros.comprador_id == comprador.codigo_cpr)
+                  )= `${comprador.nombre} ${comprador.apellido_paterno}`
+            
+            .col-md-2
+              label.form-label.fw-semibold Producto
+              select.form-select(name="producto_id")
+                option(value="") Todos
+                each producto in productos
+                  option(
+                    value=producto.id_epe,
+                    selected=(filtros && filtros.producto_id == producto.id_epe)
+                  )= producto.nombre
+            
+            .col-md-2
+              label.form-label.fw-semibold &nbsp;
+              button.btn.btn-primary.w-100(type="submit")
+                i.fas.fa-search.me-2
+                | Filtrar
+            
+            .col-md-2
+              label.form-label.fw-semibold &nbsp;
+              a.btn.btn-outline-secondary.w-100(href="/registros")
+                i.fas.fa-times.me-2
+                | Limpiar
+
+    //- Alertas
+    if error
+      .alert.alert-danger.alert-dismissible.fade.show(role="alert")
+        i.fas.fa-exclamation-circle.me-2
+        | #{error}
+        button.btn-close(type="button", data-bs-dismiss="alert")
+
+    //- Tabla de registros de ventas
+    .card.shadow
+      .card-header.bg-dark.text-white
+        h5.mb-0
+          i.fas.fa-list.me-2
+          | Historial de Ventas
+      .card-body
+        if ventas && ventas.length > 0
+          .table-responsive
+            table.table.table-hover.table-striped
+              thead.table-primary
+                tr
+                  th ID Venta
+                  th Fecha
+                  th Lote
+                  th Lote
+                  th Comprador
+                  th Producto
+                  th Cantidad
+                  th Precio Unitario
+                  th Total
+                  th Estado
+                  th Acciones
+              tbody
+                each venta in ventas
+                  - const comprador = venta.Comprador;
+                  - const lote = venta.Lote;
+                  - const especie = lote ? lote.Especie : null;
+                  - const tipo = especie ? especie.Tipo : null;
+                  - const kilosVendidos = venta.kilos_compra || 0;
+                  - const totalVenta = venta.precio_total || 0;
+                  
+                  tr
+                    td
+                      strong ##{venta.id_cmp}
+                    td= venta.fecha ? new Date(venta.fecha).toLocaleDateString('es-MX') : 'N/A'
+                    td
+                      if lote
+                        .badge.bg-info.text-white(title="Ver detalles del lote")
+                          | Lote ##{lote.id_ite}
+                        br
+                        small.text-muted
+                          | #{lote.numero_cajas} cajas
+                      else
+                        span.text-muted N/A
+                    td
+                      if comprador
+                        | #{comprador.nombre} #{comprador.apellido_paterno}
+                        br
+                        small.text-muted #{comprador.correo}
+                      else
+                        span.text-muted N/A
+                    td
+                      if especie
+                        | #{especie.nombre}
+                        if tipo
+                          br
+                          small.badge.bg-secondary= tipo.nombre
+                      else
+                        span.text-muted Producto no disponible
+                    td
+                      strong.text-success #{kilosVendidos} kg
+                    td
+                      strong.text-info $#{venta.precio_kilo_final ? venta.precio_kilo_final.toLocaleString() : '0'}
+                    td
+                      strong.text-primary $#{totalVenta.toLocaleString()}
+                    td
+                      span.badge.bg-success Completada
+                    td
+                      .btn-group(role="group")
+                        button.btn.btn-sm.btn-outline-info(
+                          type="button",
+                          onclick=`verDetalleVenta(${venta.id_cmp})`,
+                          title="Ver detalles"
+                        )
+                          i.fas.fa-eye
+          
+          //- Resumen de resultados
+          .d-flex.justify-content-between.align-items-center.mt-4
+            .text-muted
+              | Mostrando #{ventas.length} ventas
+            small.text-muted
+              i.fas.fa-info-circle.me-1
+              | Total: $#{ventas.reduce((sum, v) => sum + parseFloat(v.precio_total), 0).toLocaleString()}
+        
+        else
+          .text-center.py-5
+            i.fas.fa-chart-line.fa-4x.text-muted.mb-3
+            h4.text-muted No hay ventas registradas
+            p.text-muted.mb-4 No se encontraron ventas con los filtros aplicados.
+            a.btn.btn-primary.btn-lg(href="/compras/nueva")
+              i.fas.fa-plus.me-2
+              | Registrar Primera Venta
+
+  //- Modal para detalles de venta
+  #modalDetalleVenta.modal.fade(tabindex="-1", aria-labelledby="modalDetalleVentaLabel", aria-hidden="true")
+    .modal-dialog.modal-lg
+      .modal-content
+        .modal-header.bg-info.text-white
+          h5#modalDetalleVentaLabel.modal-title
+            i.fas.fa-receipt.me-2
+            | Detalles de Venta
+          button.btn-close.btn-close-white(type="button", data-bs-dismiss="modal", aria-label="Close")
+        .modal-body#detalleVentaContent
+          .text-center
+            .spinner-border.text-primary(role="status")
+              span.visually-hidden Cargando...
+
+  script(src="/js/bootstrap.bundle.min.js")
+  script.
+    function verDetalleVenta(idVenta) {
+      fetch(`/registros/detalle/${idVenta}`)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Error al cargar los detalles');
+          }
+          return response.json();
+        })
+        .then(data => {
+          if (data.success) {
+            const venta = data.data;
+            const modalContent = document.getElementById('detalleVentaContent');
+            
+            const comprador = venta.Comprador;
+            const lote = venta.Lote;
+            const especie = lote ? lote.Especie : null;
+            const tipo = especie ? especie.Tipo : null;
+            
+            const kilosVendidos = venta.kilos_compra || 0;
+            
+            modalContent.innerHTML = `
+              <div class="row">
+                <div class="col-md-6">
+                  <h6 class="text-muted">Información de la Venta</h6>
+                  <p><strong>ID:</strong> ${venta.id_cmp}</p>
+                  <p><strong>Fecha:</strong> ${new Date(venta.fecha).toLocaleString('es-MX')}</p>
+                  <p><strong>Estado:</strong> <span class="badge bg-success">completada</span></p>
+                  ${comprador ? `
+                    <p><strong>Comprador:</strong> ${comprador.nombre} ${comprador.apellido_paterno} ${comprador.apellido_materno}</p>
+                    <p><strong>Email:</strong> ${comprador.correo}</p>
+                    <p><strong>Dirección:</strong> ${comprador.direccion}</p>
+                  ` : ''}
+                </div>
+                <div class="col-md-6">
+                  <h6 class="text-muted">Información del Producto</h6>
+                  ${lote && especie ? `
+                    <p><strong>Producto:</strong> ${especie.nombre}</p>
+                    ${tipo ? `<p><strong>Tipo:</strong> ${tipo.nombre}</p>` : ''}
+                    <p><strong>Cantidad Vendida:</strong> ${kilosVendidos} kg</p>
+                    <p><strong>Precio/Kg Final:</strong> $${venta.precio_kilo_final ? venta.precio_kilo_final.toLocaleString() : '0'}</p>
+                    <p><strong>Precio/Kg Referencia:</strong> $${lote.precio_kilo_saida ? lote.precio_kilo_saida.toLocaleString() : 'N/A'}</p>
+                  ` : '<p class="text-muted">Información del producto no disponible</p>'}
+                </div>
+              </div>
+              <div class="row mt-3">
+                <div class="col-12">
+                  <h6 class="text-muted">Resumen Financiero</h6>
+                  <div class="table-responsive">
+                    <table class="table table-sm">
+                      <tr>
+                        <td><strong>Precio por Kg:</strong></td>
+                        <td>$${venta.precio_kilo_final ? venta.precio_kilo_final.toLocaleString() : '0'}</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Cantidad Vendida:</strong></td>
+                        <td>${kilosVendidos} kg</td>
+                      </tr>
+                      <tr class="table-primary">
+                        <td><strong>Total:</strong></td>
+                        <td><strong>$${venta.precio_total ? venta.precio_total.toLocaleString() : '0'}</strong></td>
+                      </tr>
+                    </table>
+                  </div>
+                </div>
+              </div>
+              ${comprador ? `
+              <div class="row mt-3">
+                <div class="col-12">
+                  <h6 class="text-muted">Información de Contacto</h6>
+                  <div class="card">
+                    <div class="card-body">
+                      <p class="mb-1"><strong>Nombre:</strong> ${comprador.nombre} ${comprador.apellido_paterno} ${comprador.apellido_materno}</p>
+                      <p class="mb-1"><strong>Email:</strong> ${comprador.correo}</p>
+                      <p class="mb-0"><strong>Dirección:</strong> ${comprador.direccion}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              ` : ''}
+            `;
+            
+            const modal = new bootstrap.Modal(document.getElementById('modalDetalleVenta'));
+            modal.show();
+          } else {
+            throw new Error(data.message || 'Error al cargar los detalles');
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          const modalContent = document.getElementById('detalleVentaContent');
+          modalContent.innerHTML = `
+            <div class="alert alert-danger">
+              <i class="fas fa-exclamation-triangle me-2"></i>
+              Error al cargar los detalles de la venta: ${error.message}
+            </div>
+          `;
+          const modal = new bootstrap.Modal(document.getElementById('modalDetalleVenta'));
+          modal.show();
+        });
+    }

@@ -1,0 +1,88 @@
+extends ../layout/index
+
+block cuerpocontenido
+  .container.my-4
+    .d-flex.justify-content-between.align-items-center.mb-4
+      h1
+        i.fas.fa-users.me-2
+        | #{pagina || 'Lista de Usuarios'}
+      a.btn.btn-primary(href="/credenciales/alta")
+        i.fas.fa-user-plus.me-2
+        | Nuevo Usuario
+
+    //- Alertas
+    if error
+      .alert.alert-danger.alert-dismissible.fade.show(role="alert")
+        i.fas.fa-exclamation-circle.me-2
+        | #{error}
+        button.btn-close(type="button", data-bs-dismiss="alert")
+
+    if success
+      .alert.alert-success.alert-dismissible.fade.show(role="alert")
+        i.fas.fa-check-circle.me-2
+        | #{success}
+        button.btn-close(type="button", data-bs-dismiss="alert")
+
+    .card.shadow
+      .card-body
+        if usuarios && usuarios.length > 0
+          .table-responsive
+            table.table.table-striped.table-hover
+              thead.table-dark
+                tr
+                  th ID
+                  th Nombre
+                  th Correo
+                  th Roles
+                  th Estado
+                  th Fecha Registro
+                  th Acciones
+              tbody
+                each usuario in usuarios
+                  tr
+                    td= usuario.id_usuario
+                    td= usuario.nombre
+                    td= usuario.correo
+                    td
+                      each rol in usuario.roles
+                        span.badge.bg-secondary.me-1= rol.nombre
+                    td
+                      if usuario.activo
+                        span.badge.bg-success Activo
+                      else
+                        span.badge.bg-danger Inactivo
+                    td= usuario.fecha_creacion ? new Date(usuario.fecha_creacion).toLocaleDateString() : 'N/A'
+                    td
+                      .btn-group(role="group")
+                        //- ✅ BOTÓN MODIFICAR
+                        a.btn.btn-sm.btn-outline-primary(
+                          href=`/credenciales/editar/${usuario.id_usuario}`,
+                          title="Editar usuario"
+                          style="border: 1px solid #0d6efd; color: #0d6efd; padding: 0.25rem 0.5rem;"
+
+                        )
+
+                          i.fas.fa-edit
+                          | Editar
+                        //- ✅ BOTÓN ELIMINAR (con confirmación)
+                        button.btn.btn-sm.btn-outline-danger(
+                          type="button",
+                          onclick=`confirmarEliminacion(${usuario.id_usuario}, '${usuario.nombre}')`,
+                          style="border: 1px solid #dc3545; color: #dc3545; padding: 0.25rem 0.5rem; margin-left: 0.25rem;"                        )
+                          i.fas.fa-trash
+                          | Eliminar
+        else
+          .text-center.py-4
+            i.fas.fa-users.fa-3x.text-muted.mb-3
+            h5.text-muted No hay usuarios registrados
+            a.btn.btn-primary(href="/credenciales/alta") Registrar Primer Usuario
+        
+  script(src="/js/bootstrap.bundle.min.js")
+  
+  //- Script para confirmar eliminación
+  script.
+    function confirmarEliminacion(id, nombre) {
+      if (confirm(`¿Estás seguro de que quieres eliminar al usuario "${nombre}"?\n\nEsta acción no se puede deshacer.`)) {
+        window.location.href = `/credenciales/eliminar/${id}`;
+      }
+    }

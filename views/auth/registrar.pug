@@ -1,0 +1,242 @@
+
+block head
+  title Registrarse - Lonja de Veracruz
+  link(rel="stylesheet" href="/css/login.css")
+
+block content
+  // Peces animados
+  .fish-animation(style="top: 20%; animation-delay: 0s;")
+    i.fas.fa-fish
+  .fish-animation(style="top: 60%; animation-delay: 5s;")
+    i.fas.fa-fish
+  .fish-animation(style="top: 80%; animation-delay: 10s;")
+    i.fas.fa-fish
+  
+  // Burbujas decorativas
+  .bubble
+  .bubble
+  .bubble
+  
+  .container
+    .row.justify-content-center.align-items-center(style="min-height: 100vh;")
+      .col-md-8.col-lg-6
+        .login-container.p-4.position-relative
+          .waves-decoration
+          
+          .login-header
+            .d-flex.align-items-center.justify-content-center.mb-3
+              i.fish-icon.fas.fa-fish.fa-3x.me-3
+              h2.m-0 Sistema Lonja
+            p.m-0.opacity-75 Crear Nueva Cuenta
+          
+          // Mensajes de éxito/error
+          if successMessage
+            .alert.alert-success.alert-dismissible.fade.show
+              i.fas.fa-check-circle.me-2
+              = successMessage
+              button.btn-close(type="button" data-bs-dismiss="alert")
+          
+          if errorMessage
+            .alert.alert-danger.alert-dismissible.fade.show
+              i.fas.fa-exclamation-circle.me-2
+              = errorMessage
+              button.btn-close(type="button" data-bs-dismiss="alert")
+          
+          // FORMULARIO DE REGISTRO
+          form(action="/auth/registrar" method="POST" id="formRegistro")
+            .row
+              .col-md-6
+                .mb-3
+                  label.form-label.fw-bold(for="nombre")
+                    i.fas.fa-user.me-2.text-primary
+                    | Nombre
+                  .input-group
+                    span.input-group-text.bg-light
+                      i.fas.fa-user-tag.text-muted
+                    input.form-control(
+                      type="text" 
+                      id="nombre" 
+                      name="nombre" 
+                      required 
+                      placeholder="Ej: Juan Pérez"
+                      value=nombre || ''
+                      minlength="3"
+                    )
+              
+              .col-md-6
+                .mb-3
+                  label.form-label.fw-bold(for="correo")
+                    i.fas.fa-envelope.me-2.text-primary
+                    | Correo Electrónico
+                  .input-group
+                    span.input-group-text.bg-light
+                      i.fas.fa-at.text-muted
+                    input.form-control(
+                      type="email" 
+                      id="correo" 
+                      name="correo" 
+                      required 
+                      placeholder="usuario@correo.com"
+                      value=correo || ''
+                    )            
+            .mb-3
+              label.form-label.fw-bold(for="password")
+                i.fas.fa-lock.me-2.text-primary
+                | Contraseña
+              .input-group
+                span.input-group-text.bg-light
+                  i.fas.fa-key.text-muted
+                input.form-control(
+                  type="password" 
+                  id="password" 
+                  name="password" 
+                  required 
+                  placeholder="Mínimo 6 caracteres"
+                  minlength="6"
+                )
+                button.btn.btn-outline-secondary.password-toggle(type="button")
+                  i.fas.fa-eye
+              .form-text.small Mínimo 6 caracteres. Recomendamos usar letras y números.
+            
+            .mb-4
+              label.form-label.fw-bold(for="confirmar_password")
+                i.fas.fa-lock.me-2.text-primary
+                | Confirmar Contraseña
+              .input-group
+                span.input-group-text.bg-light
+                  i.fas.fa-key.text-muted
+                input.form-control(
+                  type="password" 
+                  id="confirmar_password" 
+                  name="confirmar_password" 
+                  required 
+                  placeholder="Repite tu contraseña"
+                  minlength="6"
+                )
+                button.btn.btn-outline-secondary.password-toggle(type="button")
+                  i.fas.fa-eye
+            
+            
+            
+            .d-grid.gap-2.mb-3
+              button.btn.btn-login.btn-lg(type="submit")
+                i.fas.fa-user-plus.me-2
+                | Crear Cuenta
+          
+          .text-center.mt-4
+            p.mb-2
+              | ¿Ya tienes cuenta? 
+              a.text-primary.fw-bold(href="/auth/login")
+                i.fas.fa-sign-in-alt.me-1
+                | Iniciar Sesión
+            
+            p.text-muted.small.mt-3
+              i.fas.fa-shield-alt.me-1
+              | Tu información está segura. Al registrarte, aceptas convertirte automáticamente en comprador.
+
+block scripts
+  // Font Awesome
+  script(src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous")
+  
+  script.
+    // Mostrar/ocultar contraseña
+    document.querySelectorAll('.password-toggle').forEach(button => {
+      button.addEventListener('click', function() {
+        const input = this.closest('.input-group').querySelector('input');
+        const icon = this.querySelector('i');
+        
+        if (input.type === 'password') {
+          input.type = 'text';
+          icon.classList.remove('fa-eye');
+          icon.classList.add('fa-eye-slash');
+        } else {
+          input.type = 'password';
+          icon.classList.remove('fa-eye-slash');
+          icon.classList.add('fa-eye');
+        }
+      });
+    });
+    
+    // Validación del formulario
+    document.getElementById('formRegistro').addEventListener('submit', function(e) {
+      const password = document.getElementById('password').value;
+      const confirmar = document.getElementById('confirmar_password').value;
+      const terminos = document.getElementById('terminos').checked;
+      
+      // Validar contraseñas
+      if (password !== confirmar) {
+        e.preventDefault();
+        showAlert('❌ Las contraseñas no coinciden. Verifica y vuelve a intentar.', 'danger');
+        document.getElementById('password').focus();
+        return false;
+      }
+      
+      // Validar términos
+      if (!terminos) {
+        e.preventDefault();
+        showAlert('⚠️ Debes aceptar los Términos y Condiciones para continuar.', 'warning');
+        document.getElementById('terminos').focus();
+        return false;
+      }
+      
+      // Mostrar mensaje de procesamiento
+      const submitBtn = this.querySelector('button[type="submit"]');
+      const originalText = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Creando cuenta...';
+      submitBtn.disabled = true;
+      
+      // Restaurar botón si hay error (timeout de seguridad)
+      setTimeout(() => {
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+      }, 5000);
+      
+      console.log('Formulario enviado - Registro de usuario público');
+    });
+    
+    // Función para mostrar alertas
+    function showAlert(message, type) {
+      // Remover alertas existentes
+      const existingAlert = document.querySelector('.custom-alert');
+      if (existingAlert) existingAlert.remove();
+      
+      // Crear alerta
+      const alertDiv = document.createElement('div');
+      alertDiv.className = `alert alert-${type} custom-alert alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3`;
+      alertDiv.style.zIndex = '9999';
+      alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      `;
+      
+      document.body.appendChild(alertDiv);
+      
+      // Auto-eliminar después de 5 segundos
+      setTimeout(() => {
+        if (alertDiv.parentNode) {
+          alertDiv.remove();
+        }
+      }, 5000);
+    }
+    
+    // Validación en tiempo real de contraseñas
+    const passwordInput = document.getElementById('password');
+    const confirmPasswordInput = document.getElementById('confirmar_password');
+    
+    function validatePasswords() {
+      const password = passwordInput.value;
+      const confirm = confirmPasswordInput.value;
+      
+      if (confirm && password !== confirm) {
+        confirmPasswordInput.classList.add('is-invalid');
+        confirmPasswordInput.classList.remove('is-valid');
+      } else if (confirm && password === confirm) {
+        confirmPasswordInput.classList.remove('is-invalid');
+        confirmPasswordInput.classList.add('is-valid');
+      } else {
+        confirmPasswordInput.classList.remove('is-invalid', 'is-valid');
+      }
+    }
+    
+    passwordInput.addEventListener('input', validatePasswords);
+    confirmPasswordInput.addEventListener('input', validatePasswords);

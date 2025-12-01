@@ -1,0 +1,144 @@
+extends ../layout/index
+
+block cuerpocontenido
+  .container.my-5
+    .row.justify-content-center
+      .col-md-8
+        .card.shadow
+          .card-header.bg-primary.text-white
+            h3.card-title.text-center.mb-0
+              i.fas.fa-user-plus.me-2
+              | #{pagina || 'Registro de Usuario'}
+          
+          .card-body.p-4
+            //- Mostrar errores si existen
+            if error
+              .alert.alert-danger.alert-dismissible.fade.show(role="alert")
+                i.fas.fa-exclamation-circle.me-2
+                | #{error}
+                button.btn-close(type="button", data-bs-dismiss="alert")
+            
+            if success
+              .alert.alert-success.alert-dismissible.fade.show(role="alert")
+                i.fas.fa-check-circle.me-2
+                | #{success}
+                button.btn-close(type="button", data-bs-dismiss="alert")
+
+            form(action="/credenciales/registrar", method="POST")
+              .row
+                .col-md-6
+                  .mb-3
+                    label.form-label.fw-semibold(for="nombre")
+                      i.fas.fa-user.me-2
+                      | Nombre Completo *
+                    .input-group
+                      span.input-group-text
+                        i.fas.fa-id-card
+                      input.form-control(
+                        type="text", 
+                        id="nombre", 
+                        name="nombre", 
+                        required, 
+                        placeholder="Ingresa tu nombre completo",
+                        value=nombre || ''
+                      )
+
+                .col-md-6
+                  .mb-3
+                    label.form-label.fw-semibold(for="correo")
+                      i.fas.fa-envelope.me-2
+                      | Correo Electrónico *
+                    .input-group
+                      span.input-group-text
+                        i.fas.fa-at
+                      input.form-control(
+                        type="email", 
+                        id="correo", 
+                        name="correo", 
+                        required, 
+                        placeholder="ejemplo@correo.com",
+                        value=correo || ''
+                      )
+
+              .row
+                .col-md-6
+                  .mb-3
+                    label.form-label.fw-semibold(for="password")
+                      i.fas.fa-lock.me-2
+                      | Contraseña *
+                    .input-group
+                      span.input-group-text
+                        i.fas.fa-key
+                      input.form-control(
+                        type="password", 
+                        id="password", 
+                        name="password", 
+                        required, 
+                        placeholder="Crea una contraseña segura"
+                      )
+
+                .col-md-6
+                  .mb-3
+                    label.form-label.fw-semibold(for="confirmar_password")
+                      i.fas.fa-lock.me-2
+                      | Confirmar Contraseña *
+                    .input-group
+                      span.input-group-text
+                        i.fas.fa-key
+                      input.form-control(
+                        type="password", 
+                        id="confirmar_password", 
+                        name="confirmar_password", 
+                        required, 
+                        placeholder="Repite tu contraseña"
+                      )
+
+              //- ✅ NUEVO: Campo de selección de rol
+              .row
+                .col-12
+                  .mb-3
+                    label.form-label.fw-semibold(for="rol")
+                      i.fas.fa-user-tag.me-2
+                      | Rol del Usuario *
+                    select.form-select(
+                      id="rol",
+                      name="rol",
+                      required
+                    )
+                      option(value="") -- Selecciona un rol --
+                      option(value="2", selected=rol === '2') 👤 Comprador - Puede realizar compras
+                      option(value="1", selected=rol === '1') 🔧 Administrador - Acceso completo al sistema
+
+                  .form-text
+                    i.fas.fa-info-circle.me-1
+                    | El rol determina los permisos y acceso del usuario en el sistema.
+
+              .d-grid.gap-2.mt-4
+                button.btn.btn-primary.btn-lg(type="submit")
+                  i.fas.fa-user-plus.me-2
+                  | Registrar Usuario
+                a.btn.btn-outline-secondary(href="/credenciales/lista")
+                  i.fas.fa-arrow-left.me-2
+                  | Volver
+
+  script(src="/js/bootstrap.bundle.min.js")
+  
+  //- Validación de contraseñas coincidentes
+  script.
+    document.querySelector('form').addEventListener('submit', function(e) {
+      const password = document.getElementById('password').value;
+      const confirmarPassword = document.getElementById('confirmar_password').value;
+      const rol = document.getElementById('rol').value;
+      
+      if (password !== confirmarPassword) {
+        e.preventDefault();
+        alert('Las contraseñas no coinciden. Por favor, verifica.');
+        return;
+      }
+      
+      if (!rol) {
+        e.preventDefault();
+        alert('Por favor, selecciona un rol para el usuario.');
+        return;
+      }
+    });

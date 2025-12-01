@@ -1,0 +1,18 @@
+extends layout/index
+
+block cuerpocontenido
+  .container.my-5
+    .row.justify-content-center
+      .col-md-6.text-center
+        .card.shadow
+          .card-body.py-5
+            if codigo === 403
+              i.fas.fa-ban.fa-4x.text-warning.mb-4
+              h2.text-warning Acceso Denegado
+              p.text-muted.mb-4= mensaje
+              a.btn.btn-warning(href="/") Volver al Inicio
+            else
+              i.fas.fa-exclamation-triangle.fa-4x.text-danger.mb-4
+              h2.text-danger Error #{codigo || 500}
+              p.text-muted.mb-4= mensaje || 'Error interno del servidor'
+              a.btn.btn-primary(href="/") Volver al Inicio

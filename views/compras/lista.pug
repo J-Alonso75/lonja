@@ -1,0 +1,351 @@
+extends ../layout/index
+
+block cuerpocontenido
+  title Compras - Sistema Lonja
+  link(rel="stylesheet", href="/css/compras.css")
+
+  .container-fluid.py-4
+    .d-flex.justify-content-between.align-items-center.mb-4
+      h1.text-primary
+        i.fas.fa-shopping-cart.me-3
+        | #{pagina}
+      
+      if usuario.roles && usuario.roles.includes('administrador')
+        a.btn.btn-success(href="/compras/nueva")
+          i.fas.fa-plus.me-2
+          | Nueva Compra
+
+    //- Alertas
+    if error
+      .alert.alert-danger.alert-dismissible.fade.show(role="alert")
+        i.fas.fa-exclamation-circle.me-2
+        | #{error}
+        button.btn-close(type="button", data-bs-dismiss="alert")
+
+    if success
+      .alert.alert-success.alert-dismissible.fade.show(role="alert")
+        i.fas.fa-check-circle.me-2
+        | #{success}
+        button.btn-close(type="button", data-bs-dismiss="alert")
+
+    //- Filtros por tiempo
+    .card.mb-4
+      .card-header.bg-light
+        h5.mb-0
+          i.fas.fa-filter.me-2
+          | Filtros de Tiempo
+      .card-body
+        form#filtroTiempoForm(method="GET", action="/compras/lista")
+          .row.g-3
+            .col-md-3
+              label.form-label.fw-semibold(for="filtro_fecha")
+                i.fas.fa-calendar.me-2
+                | Rango de Tiempo
+              select.form-select#filtro_fecha(name="filtro_fecha", onchange="actualizarFiltros()")
+                option(value="") Todos los registros
+                option(value="hoy" selected=(filtros && filtros.filtro_fecha === 'hoy')) Hoy
+                option(value="ayer" selected=(filtros && filtros.filtro_fecha === 'ayer')) Ayer
+                option(value="semana" selected=(filtros && filtros.filtro_fecha === 'semana')) Esta semana
+                option(value="mes" selected=(filtros && filtros.filtro_fecha === 'mes')) Este mes
+                option(value="personalizado" selected=(filtros && filtros.filtro_fecha === 'personalizado')) Personalizado
+            
+            //- Campos para fecha personalizada (ocultos inicialmente)
+            .col-md-4#fechasPersonalizadas(style="display: none;")
+              .row
+                .col-md-6
+                  label.form-label.fw-semibold(for="fecha_desde") Desde
+                  input.form-control#fecha_desde(
+                    type="date",
+                    name="fecha_desde",
+                    value=(filtros && filtros.fecha_desde ? filtros.fecha_desde : '')
+                  )
+                .col-md-6
+                  label.form-label.fw-semibold(for="fecha_hasta") Hasta
+                  input.form-control#fecha_hasta(
+                    type="date",
+                    name="fecha_hasta",
+                    value=(filtros && filtros.fecha_hasta ? filtros.fecha_hasta : '')
+                  )
+            
+            .col-md-2
+              label.form-label.fw-semibold &nbsp;
+              button.btn.btn-primary.w-100(type="submit")
+                i.fas.fa-search.me-2
+                | Filtrar
+            
+            .col-md-2
+              label.form-label.fw-semibold &nbsp;
+              a.btn.btn-outline-secondary.w-100(href="/compras/lista")
+                i.fas.fa-times.me-2
+                | Limpiar
+
+    //- Resumen de filtros aplicados
+    if filtros && (filtros.filtro_fecha || filtros.fecha_desde)
+      .alert.alert-info.d-flex.justify-content-between.align-items-center
+        div
+          i.fas.fa-info-circle.me-2
+          strong Filtros aplicados: 
+          if filtros.filtro_fecha
+            case filtros.filtro_fecha
+              when 'hoy'
+                | Hoy
+              when 'ayer'
+                | Ayer
+              when 'semana'
+                | Esta semana
+              when 'mes'
+                | Este mes
+              when 'personalizado'
+                | Personalizado
+          if filtros.fecha_desde && filtros.fecha_hasta
+            |  - Desde #{filtros.fecha_desde} hasta #{filtros.fecha_hasta}
+          if compras
+            |  - #{compras.length} compras encontradas
+        a.btn.btn-sm.btn-outline-info(href="/compras/lista")
+          i.fas.fa-times.me-1
+          | Quitar filtros
+
+    .card.shadow
+      .card-body
+        if compras && compras.length > 0
+          .table-responsive
+            table.table.table-hover.table-striped
+              thead.table-dark
+                tr
+                  th ID
+                  th Fecha
+                  th Comprador
+                  th Producto
+                  th Cantidad Comprada
+                  th Precio/Kg
+                  th Total
+                  th Estado
+                  th Acciones
+              tbody
+                each compra in compras
+                  - const comprador = compra.Comprador;
+                  - const lote = compra.Lote;
+                  - const especie = lote ? lote.Especie : null;
+                  - const tipo = especie ? especie.Tipo : null;
+                  - const kilosComprados = compra.kilos_compra || 0;
+                  tr
+                    td= compra.id_cmp
+                    td= compra.fecha ? new Date(compra.fecha).toLocaleDateString('es-MX') : 'N/A'
+                    td
+                      if comprador
+                        | #{comprador.nombre} #{comprador.apellido_paterno} #{comprador.apellido_materno}
+                      else
+                        span.text-muted N/A
+                    td
+                      if especie
+                        | #{especie.nombre}
+                        if tipo
+                          br
+                          small.badge.bg-secondary= tipo.nombre
+                      else
+                        span.text-muted Producto no disponible
+                    td
+                      strong.text-success #{kilosComprados} kg
+                      if lote
+                        br
+                        small.text-muted #{compra.numero_cajas_compra}
+                    td
+                      strong.text-success $#{compra.precio_kilo_final}
+                    td
+                      strong.text-primary $#{compra.precio_total}
+                    td
+                      span.badge.bg-success completada
+                    td
+                      .btn-group(role="group")
+                        button.btn.btn-sm.btn-outline-info(
+                          type="button",
+                          onclick=`verDetalleCompra(${compra.id_cmp})`,
+                          title="Ver detalles de compra"
+                        )
+                          i.fas.fa-eye.me-1
+                          | Ver detalles
+                        button.btn.btn-sm.btn-outline-danger(
+                          type="button",
+                          onclick=`cancelarCompra(${compra.id_cmp})`,
+                          title="Cancelar compra"
+                        )
+                          i.fas.fa-times.me-1
+                          | Cancelar
+        else
+          .text-center.py-5
+            i.fas.fa-shopping-cart.fa-4x.text-muted.mb-3
+            h4.text-muted No hay compras registradas
+            if filtros && (filtros.filtro_fecha || filtros.fecha_desde)
+              p.text-muted.mb-4 No se encontraron compras con los filtros aplicados.
+            else
+              p.text-muted.mb-4 Aún no se han realizado compras en el sistema.
+            if usuario.roles && usuario.roles.includes('administrador')
+              a.btn.btn-primary.btn-lg(href="/compras/nueva")
+                i.fas.fa-plus.me-2
+                | Realizar Primera Compra
+
+  //- Modal para detalles de compra
+  #modalDetalleCompra.modal.fade(tabindex="-1", aria-labelledby="modalDetalleCompraLabel", aria-hidden="true")
+    .modal-dialog.modal-lg
+      .modal-content
+        .modal-header.bg-info.text-white
+          h5#modalDetalleCompraLabel.modal-title
+            i.fas.fa-receipt.me-2
+            | Detalles de Compra
+          button.btn-close.btn-close-white(type="button", data-bs-dismiss="modal", aria-label="Close")
+        .modal-body#detalleCompraContent
+          .text-center
+            .spinner-border.text-primary(role="status")
+              span.visually-hidden Cargando...
+
+  script(src="/js/bootstrap.bundle.min.js")
+  script.
+    function actualizarFiltros() {
+      const filtroFecha = document.getElementById('filtro_fecha');
+      const fechasPersonalizadas = document.getElementById('fechasPersonalizadas');
+      
+      if (filtroFecha.value === 'personalizado') {
+        fechasPersonalizadas.style.display = 'block';
+      } else {
+        fechasPersonalizadas.style.display = 'none';
+      }
+    }
+
+    function verDetalleCompra(idCompra) {
+      fetch(`/compras/detalle/${idCompra}`)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Error al cargar los detalles');
+          }
+          return response.json();
+        })
+        .then(data => {
+          if (data.success) {
+            const compra = data.data;
+            const modalContent = document.getElementById('detalleCompraContent');
+            
+            const comprador = compra.Comprador;
+            const lote = compra.Lote;
+            const especie = lote ? lote.Especie : null;
+            const tipo = especie ? especie.Tipo : null;
+            
+            const kilosComprados = compra.kilos_compra || 0;
+            
+            modalContent.innerHTML = `
+              <div class="row">
+                <div class="col-md-6">
+                  <h6 class="text-muted">Información de la Compra</h6>
+                  <p><strong>ID:</strong> ${compra.id_cmp}</p>
+                  <p><strong>Fecha:</strong> ${new Date(compra.fecha).toLocaleString('es-MX')}</p>
+                  <p><strong>Estado:</strong> <span class="badge bg-success">completada</span></p>
+                  ${comprador ? `
+                    <p><strong>Comprador:</strong> ${comprador.nombre} ${comprador.apellido_paterno} ${comprador.apellido_materno}</p>
+                    <p><strong>Email:</strong> ${comprador.correo}</p>
+                    <p><strong>Dirección:</strong> ${comprador.direccion}</p>
+                  ` : ''}
+                </div>
+                <div class="col-md-6">
+                  <h6 class="text-muted">Información del Producto</h6>
+                  ${lote && especie ? `
+                    <p><strong>Producto:</strong> ${especie.nombre}</p>
+                    ${tipo ? `<p><strong>Tipo:</strong> ${tipo.nombre}</p>` : ''}
+                    <p><strong>Cantidad Comprada:</strong> ${kilosComprados} kg</p>
+                    <p><strong>Precio/Kg Final:</strong> $${compra.precio_kilo_final ? compra.precio_kilo_final.toLocaleString() : '0'}</p>
+                    <p><strong>Precio/Kg Referencia:</strong> $${lote.precio_kilo_saida ? lote.precio_kilo_saida.toLocaleString() : 'N/A'}</p>
+                  ` : '<p class="text-muted">Información del producto no disponible</p>'}
+                </div>
+              </div>
+              <div class="row mt-3">
+                <div class="col-12">
+                  <h6 class="text-muted">Resumen Financiero</h6>
+                  <div class="table-responsive">
+                    <table class="table table-sm">
+                      <tr>
+                        <td><strong>Precio por Kg:</strong></td>
+                        <td>$${compra.precio_kilo_final ? compra.precio_kilo_final.toLocaleString() : '0'}</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Cantidad Comprada:</strong></td>
+                        <td>${kilosComprados} kg</td>
+                      </tr>
+                      <tr class="table-primary">
+                        <td><strong>Total:</strong></td>
+                        <td><strong>$${compra.precio_total ? compra.precio_total.toLocaleString() : '0'}</strong></td>
+                      </tr>
+                    </table>
+                  </div>
+                </div>
+              </div>
+              ${comprador ? `
+              <div class="row mt-3">
+                <div class="col-12">
+                  <h6 class="text-muted">Información de Contacto</h6>
+                  <div class="card">
+                    <div class="card-body">
+                      <p class="mb-1"><strong>Nombre:</strong> ${comprador.nombre} ${comprador.apellido_paterno} ${comprador.apellido_materno}</p>
+                      <p class="mb-1"><strong>Email:</strong> ${comprador.correo}</p>
+                      <p class="mb-0"><strong>Dirección:</strong> ${comprador.direccion}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              ` : ''}
+            `;
+            
+            const modal = new bootstrap.Modal(document.getElementById('modalDetalleCompra'));
+            modal.show();
+          } else {
+            throw new Error(data.message || 'Error al cargar los detalles');
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          const modalContent = document.getElementById('detalleCompraContent');
+          modalContent.innerHTML = `
+            <div class="alert alert-danger">
+              <i class="fas fa-exclamation-triangle me-2"></i>
+              Error al cargar los detalles de la compra: ${error.message}
+            </div>
+          `;
+          const modal = new bootstrap.Modal(document.getElementById('modalDetalleCompra'));
+          modal.show();
+        });
+    }
+
+    function cancelarCompra(idCompra) {
+      if (confirm('¿Estás seguro de que deseas cancelar esta compra? Esta acción no se puede deshacer.')) {
+        fetch(`/compras/cancelar/${idCompra}`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+          }
+        })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Error al cancelar la compra');
+          }
+          return response.json();
+        })
+        .then(data => {
+          if (data.success) {
+            alert('Compra cancelada exitosamente');
+            location.reload();
+          } else {
+            throw new Error(data.message || 'Error al cancelar la compra');
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          alert('Error al cancelar la compra: ' + error.message);
+        });
+      }
+    }
+
+    //- Inicializar filtros al cargar la página
+    document.addEventListener('DOMContentLoaded', function() {
+      actualizarFiltros();
+    });
+
+    function formatNumber(num) {
+      return num ? num.toLocaleString() : '0';
+    }

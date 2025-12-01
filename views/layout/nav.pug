@@ -1,0 +1,96 @@
+//- ✅ NAVBAR CORREGIDO - DROPDOWNS FUNCIONALES
+nav.navbar.navbar-expand-lg.navbar-dark(style="background: linear-gradient(135deg, #1e3c72, #2a5298);")
+  .container-fluid
+    a.navbar-brand(href='/')
+      i.fas.fa-fish.me-2
+      | Lonja de Veracruz
+    
+    button.navbar-toggler(
+      type='button' 
+      data-bs-toggle='collapse' 
+      data-bs-target='#navbarMain'
+      aria-controls='navbarMain'
+      aria-expanded='false'
+      aria-label='Toggle navigation'
+    )
+      span.navbar-toggler-icon
+    
+    #navbarMain.collapse.navbar-collapse
+      //- ✅ VALIDACIÓN SEGURA
+      - const tieneUsuario = usuario && usuario.nombre
+      - const esAdmin = tieneUsuario && usuario.roles && Array.isArray(usuario.roles) && usuario.roles.includes('administrador')
+      
+      //- ✅ MENÚ PRINCIPAL
+      if tieneUsuario
+        ul.navbar-nav.me-auto.mb-2.mb-lg-0
+          li.nav-item
+            a.nav-link(href='/' class=(pagina === 'Inicio' ? 'active' : ''))
+              i.fas.fa-home.me-1
+              | Inicio
+          
+          li.nav-item
+            a.nav-link(href='/compras' class=(pagina && pagina.includes('Compra') ? 'active' : ''))
+              i.fas.fa-shopping-cart.me-1
+              | Compras
+          
+          //- ✅ DROPDOWN ADMINISTRACIÓN
+          if esAdmin
+            li.nav-item.dropdown
+              a.nav-link.dropdown-toggle(
+                href='#' 
+                id='dropdownAdmin'
+                role='button' 
+                data-bs-toggle='dropdown' 
+                aria-expanded='false'
+                class=(pagina && pagina.includes('Admin') ? 'active' : '')
+              )
+                i.fas.fa-cog.me-1
+                | Administración
+                span.badge.bg-danger.ms-1 Admin
+              ul.dropdown-menu(aria-labelledby='dropdownAdmin')
+                li
+                  a.dropdown-item(href='/credenciales/alta')
+                    i.fas.fa-user-plus.me-2
+                    | Alta de Usuarios
+                li
+                  a.dropdown-item(href='/credenciales/lista')
+                    i.fas.fa-users.me-2
+                    | Gestión de Usuarios
+                li
+                  a.dropdown-item(href='/registros')
+                    i.fas.fa-chart-bar.me-2
+                    | Registros de Ventas
+
+      //- ✅ DROPDOWN USUARIO - CORREGIDO
+      .d-flex.ms-auto
+        if tieneUsuario
+          .dropdown
+            button.btn.btn-outline-light.dropdown-toggle(
+              type='button' 
+              id='dropdownUsuario'
+              data-bs-toggle='dropdown' 
+              aria-expanded='false'
+            )
+              i.fas.fa-user.me-2
+              | #{usuario.nombre}
+              if esAdmin
+                span.badge.bg-danger.ms-1 Admin
+            ul.dropdown-menu.dropdown-menu-end(aria-labelledby='dropdownUsuario')
+              li
+                a.dropdown-item(href='/comprador/perfil')
+                  i.fas.fa-user-circle.me-2.text-primary
+                  | Mi Perfil
+
+              li
+                hr.dropdown-divider
+              li
+                a.dropdown-item.text-danger(href='/auth/logout')
+                  i.fas.fa-sign-out-alt.me-2
+                  | Cerrar Sesión
+        else
+          a.btn.btn-light.me-2(href='/auth/login')
+            i.fas.fa-sign-in-alt.me-2
+            | Iniciar Sesión
+          a.btn.btn-outline-light(href='/auth/registrar')
+            i.fas.fa-user-plus.me-2
+            | Registrarse

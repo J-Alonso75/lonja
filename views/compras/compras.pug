@@ -1,0 +1,113 @@
+extends ../layout/index
+
+block cuerpocontenido
+  title Compras - Sistema Lonja
+  link(rel="stylesheet", href="/css/compras.css")
+
+
+  .container-fluid.py-4
+    .row
+      .col-md-3
+        .card.mb-4
+          .card-header
+            h5.mb-0
+              i.fas.fa-filter.me-2
+              | Filtros
+          .card-body
+            form#filtrosForm
+              .mb-3
+                label.form-label Especie
+                select.form-select(name="especie")
+                  option(value="") Todas las especies
+                  if especies && especies.length > 0
+                    each especie in especies
+                      option(value=especie.nombre selected=(filtros && filtros.especie === especie.nombre))= especie.nombre
+              .mb-3
+                label.form-label Tipo
+                select.form-select(name="tipo")
+                  option(value="") Todos los tipos
+                  if tipos && tipos.length > 0
+                    each tipo in tipos
+                      option(value=tipo.nombre selected=(filtros && filtros.tipo === tipo.nombre))= tipo.nombre
+                      .d-grid.gap-2
+                button.btn.btn-primary(type="submit")
+                  i.fas.fa-search.me-2
+                  | Aplicar Filtros
+                a.btn.btn-outline-secondary(href="/compras") Limpiar Filtros
+
+      .col-md-9
+        .d-flex.justify-content-between.align-items-center.mb-4
+          h1.text-primary
+            i.fas.fa-fish.me-3
+            | Mercado de Productos
+          
+          a.btn.btn-outline-primary(href="/compras/lista")
+            i.fas.fa-list.me-2
+            | Ver Mis Compras
+
+        if error
+          .alert.alert-danger.alert-dismissible.fade.show(role="alert")
+            i.fas.fa-exclamation-circle.me-2
+            | #{error}
+            button.btn-close(type="button", data-bs-dismiss="alert")
+
+        if success
+          .alert.alert-success.alert-dismissible.fade.show(role="alert")
+            i.fas.fa-check-circle.me-2
+            | #{success}
+            button.btn-close(type="button", data-bs-dismiss="alert")
+
+        if lotes && lotes.length > 0
+          .row
+            each lote in lotes
+              - const especie = lote.Especie;
+              .col-md-4.mb-4
+                .card.h-100.product-card
+                  .card-img-top.bg-light.text-center.py-4
+                    if especie && especie.imagen
+                      img(src=`/img/${especie.imagen}`, alt=especie.nombre, style="max-height: 100px; object-fit: cover;")
+                    else
+                      i.fas.fa-fish.fa-3x.text-primary
+                    
+                  .card-body
+                    h5.card-title= especie ? especie.nombre : 'Producto'
+                    if especie && especie.Tipo
+                      small.badge.bg-secondary= especie.Tipo.nombre
+                    p.card-text
+                      i.fas.fa-weight.me-2
+                      | #{lote.kilos} kg disponible
+                      br
+                      i.fas.fa-box.me-2
+                      | #{lote.numero_cajas} cajas
+                    .d-flex.justify-content-between.align-items-center
+                      h4.text-success $#{lote.precio_kilo_saida ? lote.precio_kilo_saida.toLocaleString() : '0'}/kg
+                      if lote.kilos > 50
+                        span.badge.bg-success En stock
+                      else if lote.kilos > 0
+                        span.badge.bg-warning Últimas unidades
+                      else
+                        span.badge.bg-danger Agotado
+                  .card-footer
+                    if lote.kilos > 0
+                      a.btn.btn-primary.w-100(href=`/compras/nueva?loteId=${lote.id_ite}`)
+                        i.fas.fa-cart-plus.me-2
+                        | Comprar Ahora
+                    else
+                      button.btn.btn-secondary.w-100(disabled)
+                        i.fas.fa-times.me-2
+                        | Agotado
+        else
+          .text-center.py-5
+            i.fas.fa-fish.fa-4x.text-muted.mb-3
+            h4.text-muted No hay productos disponibles
+            p.text-muted.mb-4 No se encontraron lotes en el mercado.
+            a.btn.btn-primary(href="/compras") Ver todos los productos
+
+  script.
+    document.getElementById('filtrosForm')?.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+      const params = new URLSearchParams(formData);
+      window.location.href = `/compras?${params.toString()}`;
+    });
+

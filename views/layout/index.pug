@@ -1,0 +1,13 @@
+doctype html
+html(lang="es")
+    head
+        meta(charset="UTF-8")
+        meta(name="viewport", content="width=device-width, initial-scale=1.0")
+        title Proyecto base |
+        link(rel="stylesheet", href="/css/bootstrap.min.css")
+    body
+        include header   
+        include nav
+        main(class="mx-auto container mt-10 px-2")
+            block cuerpocontenido
+        script(src='/js/bootstrap.bundle.min.js')

@@ -1,0 +1,91 @@
+extends ../layout/index
+
+block cuerpocontenido
+  title Completar Perfil - Sistema Lonja
+
+  .container-fluid.py-4
+    .row.justify-content-center
+      .col-md-8.col-lg-6
+        .card.shadow
+          .card-header.bg-primary.text-white
+            h4.mb-0
+              i.fas.fa-user-edit.me-2
+              | Completar Perfil de Comprador
+          .card-body
+            //- Mensajes de error desde query string
+            if error || (query && query.error)
+              .alert.alert-danger.alert-dismissible.fade.show(role="alert")
+                i.fas.fa-exclamation-circle.me-2
+                | #{error || (query && query.error)}
+                button.btn-close(type="button", data-bs-dismiss="alert")
+
+            if success
+              .alert.alert-success.alert-dismissible.fade.show(role="alert")
+                i.fas.fa-check-circle.me-2
+                | #{success}
+                button.btn-close(type="button", data-bs-dismiss="alert")
+
+            if warning
+              .alert.alert-warning.alert-dismissible.fade.show(role="alert")
+                i.fas.fa-exclamation-triangle.me-2
+                | #{warning}
+                button.btn-close(type="button", data-bs-dismiss="alert")
+
+            form(method="POST" action="/comprador/guardar")
+              .row
+                .col-md-6.mb-3
+                  label.form-label(for="nombre") Nombre *
+                  input.form-control(
+                    type="text",
+                    id="nombre",
+                    name="nombre",
+                    value=comprador ? comprador.nombre : (usuario.nombre || ''),
+                    required
+                  )
+
+                .col-md-6.mb-3
+                  label.form-label(for="apellido_paterno") Apellido Paterno *
+                  input.form-control(
+                    type="text",
+                    id="apellido_paterno",
+                    name="apellido_paterno",
+                    value=comprador ? comprador.apellido_paterno : '',
+                    required
+                  )
+
+              .row
+                .col-md-6.mb-3
+                  label.form-label(for="apellido_materno") Apellido Materno *
+                  input.form-control(
+                    type="text",
+                    id="apellido_materno",
+                    name="apellido_materno",
+                    value=comprador ? comprador.apellido_materno : '',
+                    required
+                  )
+
+                .col-md-6.mb-3
+                  label.form-label(for="correo") Correo Electrónico
+                  input.form-control(
+                    type="email",
+                    id="correo",
+                    value=usuario.correo || '',
+                    disabled
+                  )
+                  small.text-muted El correo no se puede modificar
+
+              .mb-3
+                label.form-label(for="direccion") Dirección Completa *
+                textarea.form-control(
+                  id="direccion",
+                  name="direccion",
+                  rows="3",
+                  placeholder="Ingresa tu dirección completa...",
+                  required
+                )= comprador ? comprador.direccion : ''
+
+              .d-grid.gap-2.d-md-flex.justify-content-md-end
+                a.btn.btn-secondary.me-md-2(href="/compras") Cancelar
+                button.btn.btn-primary(type="submit")
+                  i.fas.fa-save.me-2
+                  | #{comprador ? 'Actualizar Perfil' : 'Completar Perfil'}

@@ -1,0 +1,82 @@
+
+block head
+  title Iniciar Sesión - Lonja de Veracruz
+  link(rel="stylesheet" href="/css/login.css")
+
+block content
+  // Peces animados
+  .fish-animation(style="top: 20%; animation-delay: 0s;")
+    i.fas.fa-fish
+  .fish-animation(style="top: 60%; animation-delay: 5s;")
+    i.fas.fa-fish
+  .fish-animation(style="top: 80%; animation-delay: 10s;")
+    i.fas.fa-fish
+  
+  // Burbujas decorativas
+  .bubble
+  .bubble
+  .bubble
+  
+  .container
+    .row.justify-content-center.align-items-center(style="min-height: 100vh;")
+      .col-md-6.col-lg-4
+        .login-container.p-4.position-relative
+          .waves-decoration
+          
+          .login-header
+            .d-flex.align-items-center.justify-content-center.mb-3
+              i.fish-icon.fas.fa-fish.fa-3x.me-3
+              h2.m-0 Sistema Lonja
+            p.m-0.opacity-75 Gestión de Compras Pesqueras
+          
+          // ✅ VERSIÓN CORREGIDA - Usa solo 'error'
+          if error
+            .error-message.text-center
+              i.fas.fa-exclamation-circle.me-2
+              | #{error}
+          
+          // FORMULARIO ACTUALIZADO - usa nuestra ruta /auth/login
+          form(action="/auth/login" method="POST")
+            .mb-3
+              label.form-label.fw-bold(for="username")
+                i.fas.fa-user.me-2.text-primary
+                | Usuario o Correo
+              .input-group
+                span.input-group-text.bg-light
+                  i.fas.fa-user.text-muted
+                input.form-control(
+                  type="text" 
+                  id="username" 
+                  name="username" 
+                  required 
+                  placeholder="usuario@lonja.com"
+                )
+            
+            .mb-4
+              label.form-label.fw-bold(for="password")
+                i.fas.fa-lock.me-2.text-primary
+                | Contraseña
+              .input-group
+                span.input-group-text.bg-light
+                  i.fas.fa-key.text-muted
+                input.form-control(
+                  type="password" 
+                  id="password" 
+                  name="password" 
+                  required 
+                  placeholder="Tu contraseña"
+                )
+            
+            .d-grid
+              button.btn.btn-login.btn-lg(type="submit")
+                i.fas.fa-sign-in-alt.me-2
+                | Entrar al Sistema
+          
+          .text-center.mt-4
+            p.text-muted.small
+              i.fas.fa-info-circle.me-1
+              | Sistema Lonja de Veracruz v1.0
+
+block scripts
+  // Font Awesome desde CDN
+  script(src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous")

@@ -1,0 +1,135 @@
+extends ./layout/index
+
+
+block cuerpocontenido
+  link(rel="stylesheet", href="/css/inicio.css")
+
+  //- HERO SECTION
+  section.hero-section(style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('/img/hero-pesca.jpg'); background-size: cover; background-position: center;")
+    .container
+      .row.min-vh-100.align-items-center.text-center.text-white
+        .col-12
+          h1.display-3.fw-bold.mb-4
+            i.fas.fa-fish.me-3
+            | Lonja de Veracruz
+          p.lead.fs-4.mb-4 Sistema especializado en la gestión de compras pesqueras
+
+
+  //- QUIÉNES SOMOS SECTION
+  section.py-5.bg-light
+    .container
+      .row.align-items-center
+        .col-md-6
+          h2.display-5.fw-bold.text-primary.mb-4 ¿Quiénes Somos?
+          p.fs-5.text-muted
+            | La 
+            strong.text-primary Lonja de Veracruz 
+            | es el sistema de información líder en la gestión y control de compras pesqueras en la región. 
+          p.fs-6
+            | Nos especializamos en proporcionar soluciones tecnológicas modernas para la administración 
+            | eficiente de transacciones comerciales de productos del mar, garantizando transparencia, 
+            | seguridad y control en cada operación.
+          .mt-4
+            .d-flex.mb-3
+              i.fas.fa-check-circle.text-success.fa-lg.me-3.mt-1
+              span.fs-6 Registro y validación de compras diarias
+            .d-flex.mb-3
+              i.fas.fa-check-circle.text-success.fa-lg.me-3.mt-1
+              span.fs-6 Control de acceso por roles de usuario
+            .d-flex.mb-3
+              i.fas.fa-check-circle.text-success.fa-lg.me-3.mt-1
+              span.fs-6 Generación de reportes detallados
+        .col-md-6.text-center
+          img.img-fluid.rounded.shadow(
+            src='/img/lonja-veracruz.jpg', 
+            alt='Lonja de Veracruz',
+            style='max-width: 100%; height: auto;'
+          )
+
+  //- SERVICIOS SECTION
+  section.py-5
+    .container
+      .text-center.mb-5
+        h2.display-5.fw-bold.text-primary Nuestros Servicios
+        p.lead.text-muted Soluciones integrales para la gestión pesquera
+      
+      .row.g-4
+        .col-md-4
+          .card.h-100.border-0.shadow-sm.hover-shadow
+            .card-body.text-center.p-4
+              .icon-wrapper.mb-3
+                i.fas.fa-shopping-cart.fa-3x.text-primary
+              h4.card-title.text-primary Gestión de Compras
+              p.card-text.text-muted
+                | Sistema completo para el registro, validación y seguimiento de todas las transacciones comerciales diarias.
+        .col-md-4
+          .card.h-100.border-0.shadow-sm.hover-shadow
+            .card-body.text-center.p-4
+              .icon-wrapper.mb-3
+                i.fas.fa-chart-bar.fa-3x.text-success
+              h4.card-title.text-success Reportes Avanzados
+              p.card-text.text-muted
+                | Generación de informes detallados y estadísticas en tiempo real para una mejor toma de decisiones.
+        .col-md-4
+          .card.h-100.border-0.shadow-sm.hover-shadow
+            .card-body.text-center.p-4
+              .icon-wrapper.mb-3
+                i.fas.fa-shield-alt.fa-3x.text-warning
+              h4.card-title.text-warning Control de Acceso
+              p.card-text.text-muted
+                | Sistema de seguridad robusto con roles diferenciados para administradores y compradores.
+
+  //- ESTADÍSTICAS SECTION
+  section.py-5.bg-primary.text-white
+    .container
+      .row.text-center.g-4
+        .col-md-3
+          i.fas.fa-users.fa-3x.mb-3
+          h2.display-4.fw-bold 150+
+          p Compradores Registrados
+        .col-md-3
+          i.fas.fa-fish.fa-3x.mb-3
+          h2.display-4.fw-bold 50+
+          p Especies Disponibles
+        .col-md-3
+          i.fas.fa-shopping-cart.fa-3x.mb-3
+          h2.display-4.fw-bold 1,200+
+          p Compras Diarias
+        .col-md-3
+          i.fas.fa-calendar-check.fa-3x.mb-3
+          h2.display-4.fw-bold 5+
+          p Años de Experiencia
+
+  //- CONTACTO SECTION
+  section.py-5
+    .container
+      .row
+        .col-md-8.mx-auto.text-center
+          h2.display-5.fw-bold.text-primary.mb-4 Contáctenos
+          p.lead.text-muted.mb-4
+            | ¿Necesita más información sobre nuestros servicios? Estamos aquí para ayudarle.
+          .d-grid.gap-2.d-md-flex.justify-content-center
+            a.btn.btn-primary.btn-lg.me-md-3(href='tel:+522299999999')
+              i.fas.fa-phone.me-2
+              | Llamar Ahora
+            a.btn.btn-outline-primary.btn-lg(href='mailto:info@lonjaveracruz.com')
+              i.fas.fa-envelope.me-2
+              | Enviar Email
+
+  //- FOOTER
+  footer.bg-dark.text-white.py-4
+    .container
+      .row
+        .col-md-6
+          h5
+            i.fas.fa-fish.me-2
+            | Lonja de Veracruz
+          p.mb-0 &copy; 2025 Sistema de Gestión de Compras Pesqueras. Todos los derechos reservados.
+        .col-md-6.text-md-end
+          p.mb-1
+            i.fas.fa-map-marker-alt.me-2
+            | Veracruz, México
+          p.mb-0
+            i.fas.fa-phone.me-2
+            | +52 229 999 9999
+

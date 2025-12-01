@@ -1,0 +1,182 @@
+extends ../layout/index
+
+block cuerpocontenido
+  title #{pagina} - Sistema Lonja
+
+  .container.my-5
+    .row.justify-content-center
+      .col-md-10
+        .card.shadow
+          .card-header.bg-warning.text-dark
+            h3.card-title.text-center.mb-0
+              i.fas.fa-edit.me-2
+              | #{pagina || 'Editar Usuario'}
+          
+          .card-body.p-4
+            if error
+              .alert.alert-danger.alert-dismissible.fade.show(role="alert")
+                i.fas.fa-exclamation-circle.me-2
+                | #{error}
+                button.btn-close(type="button", data-bs-dismiss="alert")
+
+            if success
+              .alert.alert-success.alert-dismissible.fade.show(role="alert")
+                i.fas.fa-check-circle.me-2
+                | #{success}
+                button.btn-close(type="button", data-bs-dismiss="alert")
+
+            form(action=`/credenciales/actualizar/${usuario.id_usuario}`, method="POST")
+              //- Información del Usuario
+              .card.mb-4
+                .card-header.bg-light
+                  h5.mb-0
+                    i.fas.fa-user.me-2
+                    | Información de la Cuenta
+                .card-body
+                  .row
+                    .col-md-6
+                      .mb-3
+                        label.form-label.fw-semibold(for="nombre") Nombre Completo *
+                        input.form-control(
+                          type="text", 
+                          id="nombre", 
+                          name="nombre", 
+                          required, 
+                          value=usuario.nombre
+                        )
+
+                    .col-md-6
+                      .mb-3
+                        label.form-label.fw-semibold(for="correo") Correo Electrónico *
+                        input.form-control(
+                          type="email", 
+                          id="correo", 
+                          name="correo", 
+                          required, 
+                          value=usuario.correo
+                        )
+
+                  .row
+                    .col-md-6
+                      .mb-3
+                        label.form-label.fw-semibold(for="rol") Rol del Usuario *
+                        select.form-select(id="rol", name="rol", required)
+                          option(value="") -- Selecciona un rol --
+                          option(value="2", selected=rolActual === '2') 👤 Comprador
+                          option(value="1", selected=rolActual === '1') 🔧 Administrador
+
+                    .col-md-6
+                      .mb-3
+                        .form-check.form-switch
+                          input.form-check-input(
+                            type="checkbox",
+                            id="activo",
+                            name="activo",
+                            checked=usuario.activo
+                          )
+                          label.form-check-label.fw-semibold(for="activo") Usuario Activo
+
+              //- Información del Comprador (si existe)
+              .card.mb-4
+                .card-header.bg-info.text-white
+                  h5.mb-0
+                    i.fas.fa-address-card.me-2
+                    | Información del Comprador
+                .card-body
+                  if comprador
+                    .row
+                      .col-md-4
+                        .mb-3
+                          label.form-label.fw-semibold(for="comprador_nombre") Nombre Comprador
+                          input.form-control(
+                            type="text", 
+                            id="comprador_nombre", 
+                            name="comprador_nombre", 
+                            value=comprador.nombre
+                          )
+
+                      .col-md-4
+                        .mb-3
+                          label.form-label.fw-semibold(for="comprador_apellido_paterno") Apellido Paterno
+                          input.form-control(
+                            type="text", 
+                            id="comprador_apellido_paterno", 
+                            name="comprador_apellido_paterno", 
+                            value=comprador.apellido_paterno
+                          )
+
+                      .col-md-4
+                        .mb-3
+                          label.form-label.fw-semibold(for="comprador_apellido_materno") Apellido Materno
+                          input.form-control(
+                            type="text", 
+                            id="comprador_apellido_materno", 
+                            name="comprador_apellido_materno", 
+                            value=comprador.apellido_materno
+                          )
+
+                    .mb-3
+                      label.form-label.fw-semibold(for="comprador_direccion") Dirección
+                      textarea.form-control(
+                        id="comprador_direccion", 
+                        name="comprador_direccion", 
+                        rows="3"
+                      )= comprador.direccion
+
+                    .mb-3
+                      label.form-label.fw-semibold(for="comprador_correo") Correo Comprador
+                      input.form-control(
+                        type="email", 
+                        id="comprador_correo", 
+                        name="comprador_correo", 
+                        value=comprador.correo,
+                        readonly
+                      )
+                      small.form-text.text-muted El correo del comprador se sincroniza automáticamente
+
+                  else
+                    .alert.alert-warning
+                      i.fas.fa-exclamation-triangle.me-2
+                      | Este usuario no tiene perfil de comprador. 
+                      | Se creará automáticamente cuando realice su primera compra.
+
+              //- Información del Sistema
+              .card.mb-4
+                .card-header.bg-secondary.text-white
+                  h5.mb-0
+                    i.fas.fa-info-circle.me-2
+                    | Información del Sistema
+                .card-body
+                  .row
+                    .col-md-6
+                      p.mb-2
+                        strong ID Usuario:
+                        br
+                        code= usuario.id_usuario
+                      p.mb-2
+                        strong Fecha de Registro:
+                        br
+                        = new Date(usuario.fecha_creacion).toLocaleDateString('es-MX')
+
+                    .col-md-6
+                      p.mb-2
+                        strong Email Confirmado:
+                        br
+                        if usuario.confirmar
+                          span.badge.bg-success Sí
+                        else
+                          span.badge.bg-danger No
+                      p.mb-0
+                        strong Última Actualización:
+                        br
+                        = new Date(usuario.fecha_actualizacion).toLocaleDateString('es-MX')
+
+              .d-grid.gap-2.d-md-flex.justify-content-md-end.mt-4
+                a.btn.btn-outline-secondary.me-md-2(href="/credenciales/lista")
+                  i.fas.fa-arrow-left.me-2
+                  | Volver a la Lista
+                button.btn.btn-warning.btn-lg(type="submit")
+                  i.fas.fa-save.me-2
+                  | Guardar Cambios
+
+  script(src="/js/bootstrap.bundle.min.js")
